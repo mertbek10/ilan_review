@@ -32,8 +32,8 @@ Neden ayırdık: Kullanıcının yapacağı şey farklı. `network` ve `server` 
 
 ### Telefonda deneme (Android, Expo Go)
 - [x] Liste isteği: 499 ilan bulundu
-- [x] `network`: API kapatılınca `Hata: network` göründü
-- [x] `server`: API `--hata=100` ile açılınca `Hata: server` göründü
+- [ ] `network`: denendi, ekrandaki yazı net hatırlanmıyor, tekrar bakılacak
+- [ ] `server`: denendi ama `500 ilan bulundu` göründü (başarılı cevap), tekrar denenecek
 - [ ] `closed` (detay ekranı API'ye bağlanınca)
 - [ ] `notFound` (detay ekranı API'ye bağlanınca)
 

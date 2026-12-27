@@ -1,36 +1,55 @@
-import { Link } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
-import { ApiError } from '../../api/client';
-import { getJobs } from '../../api/jobs';
+import type { JobFilters } from '../../api/jobs';
+import { JobCard } from '../../components/JobCard';
+import { ListFooter } from '../../components/ListFooter';
+import { LoadingView } from '../../components/LoadingView';
+import { StatusMessage } from '../../components/StatusMessage';
+import { useJobs } from '../../hooks/useJobs';
+import { colors } from '../../theme';
+import { getErrorMessage } from '../../utils/errorMessage';
 
-// Geçici: API bağlantısını görmek için. 4. parçada yerini gerçek listeye bırakacak.
+const NO_FILTERS: JobFilters = { search: '', city: null };
+
 export default function JobListScreen() {
-  const [message, setMessage] = useState('Yükleniyor...');
+  const list = useJobs(NO_FILTERS);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getJobs({ search: '', city: null }, 1, controller.signal)
-      .then((result) => setMessage(`${result.totalCount} ilan bulundu`))
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        setMessage(error instanceof ApiError ? `Hata: ${error.kind}` : 'Beklenmeyen hata');
-      });
-    return () => controller.abort();
-  }, []);
+  if (list.isLoading) return <LoadingView label="İlanlar yükleniyor" />;
+  if (list.error && list.jobs.length === 0) {
+    return <StatusMessage {...getErrorMessage(list.error)} onRetry={list.retry} />;
+  }
+
+  const isRefreshError = list.error !== null && !list.isLoadMoreError;
 
   return (
-    <View style={styles.container}>
-      <Text>{message}</Text>
-      <Link href="/jobs/12" style={styles.link}>
-        Örnek ilanı aç
-      </Link>
-    </View>
+    <FlatList
+      data={list.jobs}
+      keyExtractor={(job) => String(job.id)}
+      renderItem={({ item }) => <JobCard job={item} />}
+      contentContainerStyle={styles.content}
+      onEndReached={list.loadMore}
+      onRefresh={list.refresh}
+      refreshing={list.isRefreshing}
+      ListHeaderComponent={
+        isRefreshError ? (
+          <Text style={styles.refreshError}>Liste yenilenemedi. Son yüklenen ilanları görüyorsun.</Text>
+        ) : undefined
+      }
+      ListEmptyComponent={
+        <StatusMessage title="İlan bulunamadı" description="Şu anda gösterilecek ilan yok." />
+      }
+      ListFooterComponent={
+        <ListFooter
+          isLoading={list.isLoadingMore}
+          isError={list.isLoadMoreError}
+          onRetry={list.retryLoadMore}
+        />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  link: { color: '#1D4ED8', padding: 12 },
+  content: { flexGrow: 1, gap: 12, padding: 16 },
+  refreshError: { color: colors.textMuted, textAlign: 'center' },
 });
