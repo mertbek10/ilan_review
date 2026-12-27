@@ -20,6 +20,11 @@ export class ApiError extends Error {
   }
 }
 
+/** İlan kapanmış ya da hiç yoksa tekrar denemek sonucu değiştirmez. */
+export function isJobUnavailable(error: unknown): boolean {
+  return error instanceof ApiError && (error.kind === 'closed' || error.kind === 'notFound');
+}
+
 function kindFromStatus(status: number): ApiErrorKind {
   if (status === 404) return 'notFound';
   if (status === 410) return 'closed';
