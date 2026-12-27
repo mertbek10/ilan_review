@@ -6,9 +6,10 @@ import type { ColorValue } from 'react-native';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type TabIconProps = { color: ColorValue; size: number };
 
+// Sekme çubuğu rengi hep metin olarak verir; Ionicons'un tipi ColorValue'dan dar olduğu için dönüştürüyoruz.
 function tabIcon(name: IconName) {
   return ({ color, size }: TabIconProps) => (
-    <Ionicons name={name} color={color ?? undefined} size={size} />
+    <Ionicons name={name} color={color as string} size={size} />
   );
 }
 
