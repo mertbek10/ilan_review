@@ -50,8 +50,8 @@ function Chip({ label, isSelected, onPress }: ChipProps) {
 }
 
 const styles = StyleSheet.create({
-  // ScrollView normalde boş alanı doldurur; burada yalnızca içeriği kadar yer kaplamalı.
-  scroll: { flexGrow: 0 },
+  // ScrollView normalde büyüyüp küçülür; burada hep içeriği kadar yer kaplamalı.
+  scroll: { flexGrow: 0, flexShrink: 0 },
   content: { gap: 8, paddingHorizontal: 16 },
   chip: {
     minHeight: 40,
