@@ -17,7 +17,7 @@ Kararlar ve gerekçeleri: [KARARLAR.md](KARARLAR.md)
 
 ## Ekran kaydı
 
-_Eklenecek._
+[Ekran kaydını izle](https://drive.google.com/file/d/1gEhI_aWZvwV7WpvwxFbSG7ndp8RUGDF7/view?usp=drive_link)
 
 ## Gerekenler
 
