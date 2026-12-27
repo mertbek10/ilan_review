@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isJobUnavailable } from '../../api/client';
+import { FavoriteButton } from '../../components/FavoriteButton';
 import { JobDetails } from '../../components/JobDetails';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusMessage } from '../../components/StatusMessage';
@@ -22,6 +23,7 @@ export default function JobDetailScreen() {
   if (job) {
     return (
       <ScrollView contentContainerStyle={{ padding: PADDING, paddingBottom: PADDING + bottom }}>
+        <Stack.Screen options={{ headerRight: () => <FavoriteButton job={job} /> }} />
         <JobDetails job={job} />
       </ScrollView>
     );
