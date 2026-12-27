@@ -19,12 +19,14 @@ export function FavoriteButton({ job }: { job: JobSummary }) {
       <Ionicons
         name={isFavorite ? 'heart' : 'heart-outline'}
         size={24}
-        color={isFavorite ? colors.favorite : colors.textMuted}
+        color={isFavorite ? colors.primary : colors.textMuted}
+        style={isFavorite && styles.filled}
       />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  filled: { opacity: 0.7 },
   button: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,36 +1,66 @@
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, Text, View, type FlatList } from 'react-native';
 
 import type { JobFilters } from '../api/jobs';
+import type { JobSummary } from '../api/types';
+import { useActiveTabPress } from '../hooks/useActiveTabPress';
+import { useCompactOnScroll } from '../hooks/useCompactOnScroll';
 import { useJobs } from '../hooks/useJobs';
 import { colors } from '../theme';
 import { getErrorMessage } from '../utils/errorMessage';
 import { JobCard } from './JobCard';
 import { ListFooter } from './ListFooter';
 import { LoadingView } from './LoadingView';
+import { RefreshableList } from './RefreshableList';
 import { StatusMessage } from './StatusMessage';
+import { useTabBarSpace } from './TabBar';
+
+type Props = {
+  filters: JobFilters;
+  /** Üstte yüzen başlığın kapladığı yer. */
+  topSpace: number;
+};
 
 /** Verilen filtrelere uyan ilanları; yükleniyor, hata ve boş durumlarıyla birlikte gösterir. */
-export function JobList({ filters }: { filters: JobFilters }) {
+export function JobList({ filters, topSpace }: Props) {
   const list = useJobs(filters);
+  const tabBarSpace = useTabBarSpace();
+  const listRef = useRef<FlatList<JobSummary>>(null);
+  const onScroll = useCompactOnScroll(topSpace);
 
-  if (list.isLoading) return <LoadingView label="İlanlar yükleniyor" />;
+  useActiveTabPress(listRef, list.refresh);
+
+  if (list.isLoading) {
+    return (
+      <View style={[styles.message, { paddingTop: topSpace }]}>
+        <LoadingView label="İlanlar yükleniyor" />
+      </View>
+    );
+  }
   if (list.error && list.jobs.length === 0) {
-    return <StatusMessage {...getErrorMessage(list.error)} onRetry={list.retry} />;
+    return (
+      <View style={[styles.message, { paddingTop: topSpace }]}>
+        <StatusMessage {...getErrorMessage(list.error)} onRetry={list.retry} />
+      </View>
+    );
   }
 
   const isRefreshError = list.error !== null && !list.isLoadMoreError;
 
   return (
-    <FlatList
+    <RefreshableList
+      listRef={listRef}
+      topSpace={topSpace}
       data={list.jobs}
       keyExtractor={(job) => String(job.id)}
       renderItem={({ item }) => <JobCard job={item} />}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: topSpace, paddingBottom: tabBarSpace }]}
+      onScroll={onScroll}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       onEndReached={list.loadMore}
       onRefresh={list.refresh}
-      refreshing={list.isRefreshing}
+      isRefreshing={list.isRefreshing}
       ListHeaderComponent={
         isRefreshError ? (
           <Text style={styles.refreshError}>Liste yenilenemedi. Son yüklenen ilanları görüyorsun.</Text>
@@ -54,6 +84,7 @@ export function JobList({ filters }: { filters: JobFilters }) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, gap: 12, paddingHorizontal: 16, paddingBottom: 16 },
+  message: { flex: 1 },
+  content: { flexGrow: 1, gap: 12, paddingHorizontal: 16 },
   refreshError: { color: colors.textMuted, textAlign: 'center' },
 });

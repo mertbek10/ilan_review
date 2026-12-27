@@ -1,12 +1,17 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { queryClient } from '../api/queryClient';
 import type { JobDetail } from '../api/types';
 
 export function renderWithQuery(element: ReactElement) {
-  return render(<QueryClientProvider client={queryClient}>{element}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <GestureHandlerRootView>{element}</GestureHandlerRootView>
+    </QueryClientProvider>,
+  );
 }
 
 export const sampleJob: JobDetail = {

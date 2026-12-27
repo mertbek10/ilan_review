@@ -46,3 +46,18 @@ Neden ayırdık: Kullanıcının yapacağı şey farklı. `network` ve `server` 
 - Liste: "Tekrar dene" düğmesi, boş sonuç, sonraki sayfa yüklenirken hata, son sayfa
 - Arama: 1-2 harfli aramalar 2,5 sn sürüyor; geç gelen eski cevap yeni sonucun üstüne yazmamalı
 - Detay: maaşı (`salaryRange: null`) veya şartları (`requirements: []`) boş ilan
+
+## Arama: eski cevap yenisini ezmesin
+
+### Sorun
+Örnek API 1-2 harfli aramalara bilerek 2,5 sn'de, diğerlerine 0,3-1 sn'de cevap verir (`api/sunucu.js`, `handle` içindeki `wait` satırı). "mo" yazıp "mobil"e devam edince "mobil"in cevabı önce, "mo"nun cevabı sonra gelebilir. Önlem alınmazsa eski sonuç ekrana yazılır (race condition).
+
+### Önlemler ve yerleri
+| Önlem | Dosya | Nerede |
+|---|---|---|
+| Bekleme (debounce, 400 ms) | `mobile/src/hooks/useDebouncedValue.ts` | `setTimeout` / `clearTimeout` |
+| | `mobile/src/app/(tabs)/index.tsx` | `SEARCH_DELAY_MS`, `useDebouncedValue(...)` |
+| İptal | `mobile/src/hooks/useJobs.ts` | `queryFn` içinde `signal`'in `getJobs`'a verilmesi |
+| | `mobile/src/api/jobs.ts` → `client.ts` | `signal`'in `fetch`'e kadar taşınması |
+| Ayrı kayıt | `mobile/src/hooks/useJobs.ts` | `queryKey = ['jobs', filters]` |
+| Yazarken eski listeyi gizleme | `mobile/src/app/(tabs)/index.tsx` | `typedSearch !== search` kontrolü |

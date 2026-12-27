@@ -4,7 +4,7 @@ import { Alert } from 'react-native';
 import type { JobSummary } from '../api/types';
 import { loadFavorites, saveFavorites } from '../storage/favorites';
 
-const favoritesQuery = queryOptions({
+export const favoritesQuery = queryOptions({
   queryKey: ['favorites'],
   queryFn: loadFavorites,
   // Favoriler telefonda durur: internet gerekmez ve biz değiştirmedikçe eskimez.

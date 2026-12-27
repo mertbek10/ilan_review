@@ -3,6 +3,8 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
+import { TabBar } from '../../components/TabBar';
+
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type TabIconProps = { color: ColorValue; size: number };
 
@@ -15,7 +17,11 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   return (
-    <Tabs>
+    <Tabs
+      tabBar={(props) => <TabBar {...props} />}
+      // Başlığı ekranlar kendisi çizer (CollapsingHeader), çünkü kaydırınca gizleniyor.
+      screenOptions={{ headerShown: false }}
+    >
       <Tabs.Screen
         name="index"
         options={{ title: 'İlanlar', tabBarIcon: tabIcon('briefcase-outline') }}

@@ -4,10 +4,14 @@
 
 **Neler yapabiliyor?**
 
-- İlanları kaydırdıkça yükler, aşağı çekince yeniler
+- İlanları kaydırdıkça yükler, en üstteyken kartları aşağı çekince yeniler
 - Metinle arar ve şehre göre filtreler; ikisi birlikte çalışır
+- Alan (Mobil, Backend…) ve seviye (Junior, Senior…) listelerinden seçerek arar
+- Aşağı kaydırınca başlık ve arama kutusu gizlenir, filtreler tepede kalır, alt çubuk küçülür; yukarı kaydırınca hepsi geri gelir
+- Açık sekmeye basınca liste başa döner, hızlıca iki kez basınca yenilenir
 - İlan detayını gösterir, yayından kaldırılan ilanı açıkça belirtir
 - Favorileri telefonda saklar; favoriler bağlantı yokken de görünür
+- Yayından kaldırılan favoriyi işaretler, 7 gün sonra listeden kaldırır
 
 Kararlar ve gerekçeleri: [KARARLAR.md](KARARLAR.md)
 
@@ -66,8 +70,14 @@ Testler API veya telefon gerektirmez. Kontrol edilen davranışlar:
 - Geç gelen eski arama cevabı, son aramanın sonucunu ezmez
 - Yeni arama yazılırken önceki sonuçlar gizlenir
 - Arama ve şehir filtresi API'ye birlikte gönderilir
+- Alan ve seviye seçimi tek aramada birleşir, elle yazınca seçimler kalkar
 - Favoriler uygulama kapanıp açılınca, bağlantı olmadan da görünür
 - Çıkarılan favori geri gelmez
+- Yayından kaldırılan favori etiketiyle listede kalır, 7 gün geçince kalkar
+- Açık sekmeye bir kez basınca liste başa döner, iki kez basınca yenilenir; sekme değişince liste yerinde kalır
+- Aşağı kaydırınca başlık gizlenir ve alt çubuk küçülür, yukarı kaydırınca eski haline döner
+- En üstteyken yeterince çekince yenilenir; az çekince ya da liste ortasındayken yenilenmez
+- Kartta ilan tarihi "Bugün", "Dün", "3 gün önce" ya da tam tarih olarak yazar
 
 ## Proje yapısı
 
@@ -79,7 +89,7 @@ mobile/src/
 ├── hooks/           Ekranlara veri sağlayan kodlar
 ├── api/             İstekler, veri tipleri ve hata türleri
 ├── storage/         Telefonda saklanan favoriler
-├── utils/           Tarih, maaş ve hata mesajı yardımcıları
+├── utils/           Tarih, maaş, hızlı arama ve hata mesajı yardımcıları
 └── tests/           Otomatik testler
 ```
 

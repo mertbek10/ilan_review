@@ -31,6 +31,12 @@ async function wait(ms: number) {
   }
 }
 
+/** Filtre düğmesini açar ve listeden seçer. */
+async function choose(button: string, option: string) {
+  await fireEvent.press(screen.getByRole('button', { name: button }));
+  await fireEvent.press(screen.getByRole('button', { name: option }));
+}
+
 beforeEach(async () => {
   jest.useFakeTimers();
   requestedUrls = [];
@@ -71,10 +77,34 @@ test('yeni arama yazılırken önceki sonuçlar gizlenir', async () => {
 test('arama ve şehir filtresi API isteğinde birlikte gönderilir', async () => {
   await fireEvent.changeText(screen.getByLabelText('İlan ara'), 'mobil');
   await wait(1000);
-  await fireEvent.press(screen.getByRole('button', { name: 'İzmir' }));
+  await choose('Şehir: Tüm şehirler', 'İzmir');
   await wait(1000);
 
   const { searchParams } = requestedUrls[requestedUrls.length - 1];
   expect(searchParams.get('search')).toBe('mobil');
   expect(searchParams.get('city')).toBe('İzmir');
+});
+
+test('alan ve seviye tek aramada birleşir, "Tüm" seçilince filtre kalkar', async () => {
+  const input = screen.getByLabelText('İlan ara');
+
+  await choose('Alan: Tüm alanlar', 'Mobil');
+  await choose('Seviye: Tüm seviyeler', 'Senior');
+  await wait(1000);
+  expect(input).toHaveDisplayValue('Senior Mobil');
+  expect(requestedUrls[requestedUrls.length - 1].searchParams.get('search')).toBe('Senior Mobil');
+
+  await choose('Seviye: Senior', 'Tüm seviyeler');
+  expect(input).toHaveDisplayValue('Mobil');
+  expect(screen.getByRole('button', { name: 'Alan: Mobil' })).toBeOnTheScreen();
+});
+
+test('elle yazınca alan ve seviye seçimi kalkar, "Tüm" yazılanı silmez', async () => {
+  const input = screen.getByLabelText('İlan ara');
+
+  await choose('Seviye: Tüm seviyeler', 'Senior');
+  await fireEvent.changeText(input, 'Senior banka');
+  await choose('Seviye: Tüm seviyeler', 'Tüm seviyeler');
+
+  expect(input).toHaveDisplayValue('Senior banka');
 });
