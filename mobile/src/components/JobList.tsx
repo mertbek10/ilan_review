@@ -12,6 +12,7 @@ import { JobCard } from './JobCard';
 import { ListFooter } from './ListFooter';
 import { LoadingView } from './LoadingView';
 import { RefreshableList } from './RefreshableList';
+import { RetryButton } from './RetryButton';
 import { StatusMessage } from './StatusMessage';
 import { useTabBarSpace } from './TabBar';
 
@@ -63,7 +64,12 @@ export function JobList({ filters, topSpace }: Props) {
       isRefreshing={list.isRefreshing}
       ListHeaderComponent={
         isRefreshError ? (
-          <Text style={styles.refreshError}>Liste yenilenemedi. Son yüklenen ilanları görüyorsun.</Text>
+          <View style={styles.refreshError}>
+            <Text style={styles.refreshErrorText}>
+              {getErrorMessage(list.error).title}. Liste yenilenemedi, son yüklenen ilanları görüyorsun.
+            </Text>
+            <RetryButton onPress={list.refresh} />
+          </View>
         ) : undefined
       }
       ListEmptyComponent={
@@ -86,5 +92,6 @@ export function JobList({ filters, topSpace }: Props) {
 const styles = StyleSheet.create({
   message: { flex: 1 },
   content: { flexGrow: 1, gap: 12, paddingHorizontal: 16 },
-  refreshError: { color: colors.textMuted, textAlign: 'center' },
+  refreshError: { alignItems: 'center', gap: 8 },
+  refreshErrorText: { color: colors.textMuted, textAlign: 'center' },
 });

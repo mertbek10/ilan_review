@@ -27,7 +27,14 @@ _Eklenecek._
 
 ## Kurulum ve çalıştırma
 
-İki ayrı terminal gerekir.
+Önce projeyi indir:
+
+```bash
+git clone https://github.com/mertbek10/ilan_review.git
+cd ilan_review
+```
+
+Sonra `ilan_review` klasöründe iki ayrı terminal aç; API ve uygulama aynı anda çalışmalı.
 
 **1. Örnek API**
 
@@ -57,6 +64,25 @@ Terminaldeki QR kodu Expo Go ile okut. API adresini elle yazmak gerekmez; uygula
 
   Android emülatöründe adres `http://10.0.2.2:3000` olur.
 
+### Hata ve kapanan ilan durumlarını denemek
+
+API varsayılan ayarda yaklaşık her 10 istekten birinde hata verir. Bunu değiştirmek için API'yi durdurup `api` klasöründe şunlardan biriyle yeniden başlat:
+
+```bash
+node sunucu.js --hata=0     # hiç hata vermez
+node sunucu.js --hata=100   # her istek hata verir
+```
+
+Bağlantı yok durumunu görmek için API'yi `Ctrl + C` ile durdurman yeterli.
+
+Bir ilanı (örneğin 12 numaralı) yayından kaldırmak için API açıkken başka bir terminalde:
+
+```bash
+node -e "fetch('http://localhost:3000/api/jobs/12/close',{method:'POST'})"
+```
+
+API yeniden başlayınca kapatılan ilanlar tekrar açılır.
+
 ## Testler
 
 ```bash
@@ -77,6 +103,7 @@ Testler API veya telefon gerektirmez. Kontrol edilen davranışlar:
 - Açık sekmeye bir kez basınca liste başa döner, iki kez basınca yenilenir; sekme değişince liste yerinde kalır
 - Aşağı kaydırınca başlık gizlenir ve alt çubuk küçülür, yukarı kaydırınca eski haline döner
 - En üstteyken yeterince çekince yenilenir; az çekince ya da liste ortasındayken yenilenmez
+- Dolu liste yenilenemezse ilanlar kalır, bağlantı mesajı ve çalışan "Tekrar dene" düğmesi çıkar
 - Kartta ilan tarihi "Bugün", "Dün", "3 gün önce" ya da tam tarih olarak yazar
 
 ## Proje yapısı
